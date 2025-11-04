@@ -1,0 +1,204 @@
+/* === Ajustes generales === */
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  color: #eaeaea;
+  background: radial-gradient(circle at bottom left, #000428, #004e92);
+  overflow-x: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* === Fondo animado === */
+.login-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: radial-gradient(circle at bottom left, #000428, #004e92);
+}
+
+.login-bg::before, .login-bg::after {
+  content: "";
+  position: fixed;
+  width: 200%;
+  height: 200%;
+  top: -50%;
+  left: -50%;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(0, 255, 200, 0.05),
+    transparent 60px
+  );
+  animation: moveLines 20s linear infinite;
+  z-index: -3;
+}
+
+@keyframes moveLines {
+  from { transform: translate(0, 0); }
+  to { transform: translate(25%, 25%); }
+}
+
+/* === Contenedor principal === */
+main {
+  width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* === Tarjeta principal === */
+.registro-card {
+  width: 500px;
+  max-width: 95%;
+  padding: 2.6rem 2rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 0 35px rgba(0, 0, 0, 0.45);
+  animation: fadeIn 1.2s ease-out;
+
+  /* evita que se salga del alto visible */
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === Logo animado === */
+.logo {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  animation: float 4s ease-in-out infinite;
+  box-shadow: 0 0 25px rgba(0,255,200,0.5);
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* === Títulos === */
+h4 {
+  color: #ffffff;
+  font-size: 1.7rem;
+  font-weight: 600;
+}
+
+small, p {
+  color: #a5b8c7;
+  font-size: 0.95rem;
+}
+
+/* === Inputs === */
+.form-control {
+  background-color: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  padding: 12px 15px;
+}
+
+.form-control:focus {
+  background-color: rgba(255, 255, 255, 0.25);
+  border-color: #00d2d3;
+  box-shadow: 0 0 10px rgba(0,210,211,0.4);
+}
+
+label {
+  color: #bcd0db;
+  font-weight: 500;
+}
+
+/* === Checklist de contraseña === */
+#pwChecklist {
+  opacity: 0;
+  transform: translateY(-5px);
+  transition: all 0.3s ease;
+  margin-top: 10px;
+  margin-bottom: 15px;
+}
+
+#pwChecklist:not(.d-none) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#pwChecklist li {
+  margin-bottom: 5px;
+  font-size: 0.9rem;
+  transition: color 0.3s ease;
+}
+
+.text-danger {
+  color: #ff6b6b !important;
+}
+
+.text-success {
+  color: #55efc4 !important;
+}
+
+/* === Botón principal === */
+.btn-primary {
+  background: linear-gradient(270deg, #00b894, #0984e3, #00b894);
+  background-size: 400% 400%;
+  animation: gradientMove 5s ease infinite;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 1.05rem;
+  padding: 12px 0;
+  box-shadow: 0 0 15px rgba(0,180,200,0.3);
+  transition: 0.4s ease;
+}
+
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px rgba(0,180,200,0.6);
+}
+
+/* === Botón mostrar contraseña === */
+.btn-eye {
+  position: absolute;
+  right: 15px;
+  top: 12px;
+  border: none;
+  background: none;
+  color: #9be2e2;
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+
+.btn-eye:hover {
+  color: #00d2d3;
+}
+
+/* === Enlace iniciar sesión === */
+a {
+  color: #00d2d3;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}

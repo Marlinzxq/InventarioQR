@@ -1,0 +1,38 @@
+body {
+  background-color: #f3f4f6;
+  font-family: "Poppins", sans-serif;
+}
+
+.login-box {
+  width: 400px;
+  background: #fff;
+  border-radius: 15px;
+  padding: 2.5rem;
+}
+
+.logo-img {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
+
+.btn-custom {
+  background-color: #198754;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  transition: 0.3s;
+}
+
+.btn-custom:hover {
+  background-color: #157347;
+}
+
+.enlaces-login a {
+  font-size: 0.9rem;
+}
+
+.form-label {
+  font-weight: 500;
+}
