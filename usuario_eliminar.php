@@ -10,7 +10,6 @@ if ($conexion->connect_error) {
     die("Error de conexión: " . $conexion->connect_error);
 }
 
-// Verificar si se recibe el ID
 if (!isset($_GET['id'])) {
     header("Location: usuarios.php");
     exit();
@@ -18,7 +17,7 @@ if (!isset($_GET['id'])) {
 
 $id = intval($_GET['id']);
 
-// Obtener estado actual del usuario
+// Verificar que el usuario exista
 $stmt = $conexion->prepare("SELECT estado FROM usuario WHERE id = ?");
 $stmt->bind_param("i", $id);
 $stmt->execute();
@@ -30,16 +29,24 @@ if (!$usuario) {
     exit();
 }
 
-// Si está activo, lo pasamos a inactivo
-$nuevo_estado = ($usuario['estado'] == 'activo') ? 'inactivo' : 'activo';
+// Si ya está eliminado, restaurarlo
+if ($usuario['estado'] === 'eliminado') {
+    $nuevo_estado = 'activo';
+    $accion = 'reactivado';
+} else {
+    $nuevo_estado = 'eliminado';
+    $accion = 'eliminado';
+}
 
+// Actualizar estado
 $update = $conexion->prepare("UPDATE usuario SET estado = ? WHERE id = ?");
 $update->bind_param("si", $nuevo_estado, $id);
 
 if ($update->execute()) {
-    header("Location: usuarios.php?edit=success");
+    header("Location: usuarios.php?estado={$nuevo_estado}&accion={$accion}");
     exit();
 } else {
-    echo "<script>alert('Error al cambiar el estado del usuario.'); window.location='usuarios.php';</script>";
+    echo "<script>alert('Error al actualizar el estado del usuario.'); window.location='usuarios.php';</script>";
+    exit();
 }
 ?>

@@ -10,28 +10,39 @@ if ($conexion->connect_error) {
     die("Error de conexión: " . $conexion->connect_error);
 }
 
-if (isset($_GET['id'])) {
-    $id = intval($_GET['id']);
+if (!isset($_GET['id'])) {
+    header("Location: usuarios.php");
+    exit();
+}
 
-    // Verificar si el usuario existe
-    $usuario = $conexion->query("SELECT estado FROM usuario WHERE id = $id");
-    if ($usuario->num_rows > 0) {
-        $row = $usuario->fetch_assoc();
-        $nuevoEstado = ($row['estado'] === 'activo') ? 'inactivo' : 'activo';
+$id = intval($_GET['id']);
 
-        // Cambiar el estado
-        $update = $conexion->query("UPDATE usuario SET estado = '$nuevoEstado' WHERE id = $id");
+// Obtener estado actual del usuario
+$stmt = $conexion->prepare("SELECT estado FROM usuario WHERE id = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$result = $stmt->get_result();
+$usuario = $result->fetch_assoc();
 
-        if ($update) {
-            header("Location: usuarios.php?estado=cambiado");
-            exit();
-        } else {
-            echo "❌ Error al cambiar el estado.";
-        }
-    } else {
-        echo "⚠️ Usuario no encontrado.";
-    }
+if (!$usuario) {
+    header("Location: usuarios.php");
+    exit();
+}
+
+// Determinar nuevo estado (activo <-> inactivo)
+$nuevo_estado = ($usuario['estado'] === 'activo') ? 'inactivo' : 'activo';
+
+$update = $conexion->prepare("UPDATE usuario SET estado = ? WHERE id = ?");
+$update->bind_param("si", $nuevo_estado, $id);
+
+if ($update->execute()) {
+    // Redirigir indicando el nuevo estado para mostrar alerta específica
+    $accion = ($nuevo_estado === 'activo') ? 'estado_activo' : 'estado_inactivo';
+    header("Location: usuarios.php?estado={$nuevo_estado}&accion={$accion}");
+    exit();
 } else {
-    echo "ID no válido.";
+    // En caso de error devolver a la lista con mensaje genérico
+    header("Location: usuarios.php?accion=estado_error");
+    exit();
 }
 ?>

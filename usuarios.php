@@ -10,11 +10,40 @@ if ($conexion->connect_error) {
   die("Error de conexión: " . $conexion->connect_error);
 }
 
-$usuarios = $conexion->query("
+/**
+ * Filtros y búsqueda
+ * - 'todos' => muestra activos + inactivos (EXCLUYE eliminados)
+ * - 'activo' => solo activos
+ * - 'inactivo' => solo inactivos
+ * - 'eliminado' => solo eliminados
+ */
+$filtro = isset($_GET['estado']) ? $_GET['estado'] : 'todos';
+$busqueda = isset($_GET['buscar']) ? trim($_GET['buscar']) : '';
+
+$busqueda_esc = $conexion->real_escape_string($busqueda);
+
+$query = "
   SELECT u.id, u.nombre, u.email, u.telefono, u.estado, r.nombre AS rol
   FROM usuario u
   LEFT JOIN rol r ON u.id_rol = r.id_rol
-");
+  WHERE 1
+";
+
+if ($busqueda_esc !== '') {
+  $query .= " AND (u.nombre LIKE '%$busqueda_esc%' OR u.email LIKE '%$busqueda_esc%' OR u.telefono LIKE '%$busqueda_esc%')";
+}
+
+if ($filtro === 'todos') {
+  $query .= " AND u.estado <> 'eliminado'";
+} elseif (in_array($filtro, ['activo', 'inactivo', 'eliminado'])) {
+  $query .= " AND u.estado = '" . $conexion->real_escape_string($filtro) . "'";
+} else {
+  $query .= " AND u.estado <> 'eliminado'";
+}
+
+$query .= " ORDER BY u.id ASC";
+
+$usuarios = $conexion->query($query);
 ?>
 
 <!DOCTYPE html>
@@ -44,42 +73,71 @@ $usuarios = $conexion->query("
       <a href="proveedores.php" class="nav-link"><i class="bi bi-truck me-2"></i>Proveedores</a>
       <a href="compras.php" class="nav-link"><i class="bi bi-cart-fill me-2"></i>Compras</a>
       <a href="ventas.php" class="nav-link"><i class="bi bi-cash-stack me-2"></i>Ventas</a>
+      <a href="clientes.php"  class="nav-link"><i class="bi bi-person-circle me-2"></i>Clientes</a> 
       <a href="logout.php" class="nav-link text-danger mt-3"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</a>
     </nav>
   </aside>
 
-  <!-- Contenido -->
+  <!-- Contenido principal -->
   <main class="flex-grow-1 p-4">
     <div class="container-fluid">
 
-      <!-- ✅ Alerta al editar -->
-      <?php if (isset($_GET['edit']) && $_GET['edit'] == 'success'): ?>
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-          <i class="bi bi-check-circle-fill me-2"></i>Usuario actualizado correctamente.
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-      <?php endif; ?>
+      <!-- ✅ Alertas -->
+      <?php if (isset($_GET['accion'])): ?>
+        <?php
+          $accion = $_GET['accion'];
+          if ($accion === 'eliminado'): ?>
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+              <i class="bi bi-trash3-fill me-2"></i> Usuario eliminado correctamente.
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <?php elseif ($accion === 'restaurado'): ?>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+              <i class="bi bi-arrow-clockwise me-2"></i> Usuario restaurado correctamente.
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <?php elseif ($accion === 'estado_inactivo'): ?>
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+              <i class="bi bi-power me-2"></i> Usuario desactivado correctamente.
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <?php elseif ($accion === 'estado_activo'): ?>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+              <i class="bi bi-check2-circle me-2"></i> Usuario activado correctamente.
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+         <?php elseif ($accion === 'edit'): ?>
+              <div class="alert alert-success alert-dismissible fade show" role="alert">
+               <i class="bi bi-pencil-square me-2"></i> Datos del usuario actualizados correctamente.
+               <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+               </div>
 
-      <!-- ✅ Alerta al cambiar estado -->
-      <?php if (isset($_GET['estado']) && $_GET['estado'] == 'cambiado'): ?>
-        <div class="alert alert-info alert-dismissible fade show" role="alert">
-          <i class="bi bi-info-circle-fill me-2"></i>Estado del usuario actualizado correctamente.
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
+        <?php endif; ?>
       <?php endif; ?>
-
-      <div id="alertContainer"></div>
 
       <h2 class="fw-bold text-secondary mb-4"><i class="bi bi-people-fill me-2"></i>Gestión de Usuarios</h2>
 
-      <div class="card border-0 shadow-sm p-3">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h5 class="mb-0">Usuarios registrados</h5>
-          <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#modalNuevoUsuario">
-            <i class="bi bi-person-plus-fill me-1"></i>Agregar usuario
-          </button>
-        </div>
+      <!-- 🔔 Contenedor para alertas dinámicas del formulario -->
+      <div id="alertContainer"></div>
 
+      <!-- 🔍 Buscador + filtro -->
+      <form method="GET" class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+        <div class="d-flex gap-2 mb-2">
+          <input type="text" name="buscar" class="form-control" placeholder="Buscar usuario..." value="<?= htmlspecialchars($busqueda) ?>">
+          <select name="estado" class="form-select" onchange="this.form.submit()">
+            <option value="todos" <?= $filtro == 'todos' ? 'selected' : '' ?>>Todos</option>
+            <option value="activo" <?= $filtro == 'activo' ? 'selected' : '' ?>>Activos</option>
+            <option value="inactivo" <?= $filtro == 'inactivo' ? 'selected' : '' ?>>Inactivos</option>
+            <option value="eliminado" <?= $filtro == 'eliminado' ? 'selected' : '' ?>>Eliminados</option>
+          </select>
+        </div>
+        <button class="btn btn-success btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#modalNuevoUsuario">
+          <i class="bi bi-person-plus-fill me-1"></i> Agregar usuario
+        </button>
+      </form>
+
+      <!-- 🧾 Tabla -->
+      <div class="card border-0 shadow-sm p-3">
         <div class="table-responsive">
           <table class="table table-hover align-middle">
             <thead class="table-light">
@@ -94,26 +152,35 @@ $usuarios = $conexion->query("
               </tr>
             </thead>
             <tbody>
-              <?php while ($row = $usuarios->fetch_assoc()): ?>
-              <tr>
-                <td><?= $row['id'] ?></td>
-                <td><?= htmlspecialchars($row['nombre']) ?></td>
-                <td><?= htmlspecialchars($row['email']) ?></td>
-                <td><?= htmlspecialchars($row['telefono']) ?></td>
-                <td><?= htmlspecialchars($row['rol']) ?></td>
-                <td>
-                  <span class="badge bg-<?= $row['estado'] == 'activo' ? 'success' : 'secondary' ?>">
-                    <?= ucfirst($row['estado']) ?>
-                  </span>
-                </td>
-                <td>
-                  <a href="usuario_editar.php?id=<?= $row['id'] ?>" class="btn btn-warning btn-sm"><i class="bi bi-pencil-square"></i></a>
-                  <a href="usuario_rol.php?id=<?= $row['id'] ?>" class="btn btn-info btn-sm text-white"><i class="bi bi-person-gear"></i></a>
-                  <a href="usuario_estado.php?id=<?= $row['id'] ?>" class="btn btn-secondary btn-sm"><i class="bi bi-power"></i></a>
-                  <a href="usuario_eliminar.php?id=<?= $row['id'] ?>" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></a>
-                </td>
-              </tr>
-              <?php endwhile; ?>
+              <?php if ($usuarios && $usuarios->num_rows > 0): ?>
+                <?php while ($row = $usuarios->fetch_assoc()): ?>
+                  <tr>
+                    <td><?= $row['id'] ?></td>
+                    <td><?= htmlspecialchars($row['nombre']) ?></td>
+                    <td><?= htmlspecialchars($row['email']) ?></td>
+                    <td><?= htmlspecialchars($row['telefono']) ?></td>
+                    <td><?= htmlspecialchars($row['rol']) ?></td>
+                    <td>
+                      <span class="badge bg-<?= 
+                        $row['estado'] == 'activo' ? 'success' : 
+                        ($row['estado'] == 'inactivo' ? 'secondary' : 'danger') ?>">
+                        <?= ucfirst($row['estado']) ?>
+                      </span>
+                    </td>
+                    <td>
+                      <?php if ($row['estado'] !== 'eliminado'): ?>
+                        <a href="usuario_editar.php?id=<?= $row['id'] ?>" class="btn btn-warning btn-sm" title="Editar"><i class="bi bi-pencil-square"></i></a>
+                        <a href="usuario_estado.php?id=<?= $row['id'] ?>" class="btn btn-secondary btn-sm" title="Activar / Desactivar"><i class="bi bi-power"></i></a>
+                        <a href="usuario_eliminar.php?id=<?= $row['id'] ?>" class="btn btn-danger btn-sm" title="Eliminar (borrado lógico)"><i class="bi bi-trash"></i></a>
+                      <?php else: ?>
+                        <a href="usuario_restaurar.php?id=<?= $row['id'] ?>" class="btn btn-success btn-sm" title="Restaurar"><i class="bi bi-arrow-clockwise"></i></a>
+                      <?php endif; ?>
+                    </td>
+                  </tr>
+                <?php endwhile; ?>
+              <?php else: ?>
+                <tr><td colspan="7" class="text-center text-muted">No se encontraron usuarios.</td></tr>
+              <?php endif; ?>
             </tbody>
           </table>
         </div>
@@ -122,7 +189,7 @@ $usuarios = $conexion->query("
   </main>
 </div>
 
-<!-- Modal para nuevo usuario -->
+<!-- 🟢 Modal para nuevo usuario -->
 <div class="modal fade" id="modalNuevoUsuario" tabindex="-1" aria-labelledby="modalNuevoUsuarioLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow-lg">
@@ -172,6 +239,32 @@ $usuarios = $conexion->query("
 <!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="assets/js/admin.js" defer></script>
+
+<!-- ✅ Auto recarga al borrar búsqueda -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const inputBuscar = document.querySelector("input[name='buscar']");
+  inputBuscar.addEventListener("input", () => {
+    if (inputBuscar.value.trim() === "") {
+      window.location.href = "usuarios.php?estado=todos";
+    }
+  });
+});
+</script>
+
+<!-- 🕒 Ocultar alertas automáticamente -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const alerts = document.querySelectorAll(".alert");
+  alerts.forEach(alert => {
+    setTimeout(() => {
+      const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+      bsAlert.close();
+    }, 5000); // ⏱️ se cierra automáticamente en 5 segundos
+  });
+});
+</script>
+
 
 </body>
 </html>

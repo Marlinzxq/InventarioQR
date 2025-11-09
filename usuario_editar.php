@@ -38,7 +38,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     if ($stmt->execute()) {
-      header("Location: usuarios.php?edit=success");
+      header("Location: usuarios.php?accion=edit");
       exit();
     } else {
       $mensaje = "Error al actualizar el usuario.";

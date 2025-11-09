@@ -32,10 +32,11 @@ if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] != 1) {
     <nav class="nav flex-column px-3">
       <a href="#" class="nav-link active"><i class="bi bi-house-door-fill me-2"></i>Inicio</a>
       <a href="usuarios.php" class="nav-link"><i class="bi bi-people-fill me-2"></i>Usuarios</a>
-      <a href="#" class="nav-link"><i class="bi bi-box-seam me-2"></i>Productos</a>
-      <a href="#" class="nav-link"><i class="bi bi-truck me-2"></i>Proveedores</a>
-      <a href="#" class="nav-link"><i class="bi bi-cart-fill me-2"></i>Compras</a>
-      <a href="#" class="nav-link"><i class="bi bi-cash-stack me-2"></i>Ventas</a>
+      <a href="productos.php" class="nav-link"><i class="bi bi-box-seam me-2"></i>Productos</a>
+      <a href="proveedores.php" class="nav-link"><i class="bi bi-truck me-2"></i>Proveedores</a>
+      <a href="compras.php"  class="nav-link"><i class="bi bi-cart-fill me-2"></i>Compras</a>
+      <a href="ventas.php"  class="nav-link"><i class="bi bi-cash-stack me-2"></i>Ventas</a>
+      <a href="clientes.php"  class="nav-link"><i class="bi bi-person-circle me-2"></i>Clientes</a> 
       <a href="logout.php" class="nav-link text-danger mt-3"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesión</a>
     </nav>
   </aside>
@@ -48,7 +49,7 @@ if (!isset($_SESSION['usuario']) || $_SESSION['usuario']['rol'] != 1) {
       </h2>
       <div class="card border-0 shadow-sm p-4">
         <h5>Resumen general</h5>
-        <p class="text-muted">Desde este panel podrás gestionar usuarios, productos, proveedores, compras y ventas.</p>
+        <p class="text-muted">Desde este panel podrás gestionar usuarios, productos, proveedores, compras, clientes y ventas.</p>
       </div>
     </div>
   </main>
